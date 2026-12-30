@@ -2,53 +2,58 @@
 
 <img src="https://raw.githubusercontent.com/mistral-review/.github/main/profile/assets/logo.png" alt="Mistral Review pixel art logo" width="128" />
 
-**Self-hosted AI code review for GitHub pull requests.** The worker runs on
-*your own* GitHub account and Mistral workspace: you create and own the
-private GitHub App, the credentials, and the deployment.
+**AI code review for GitHub pull requests, running on Mistral in your own
+workspace.** Mention the bot in a pull request comment:
+
+- `@mistral-review review` — standard review of the changes: real bugs
+  (correctness, security, performance, maintainability), published as inline
+  comments and a summary.
+- `@mistral-review security` — defensive security review: untrusted sources
+  traced to dangerous sinks, authentication, injection, secrets, and IaC
+  exposure (Terraform AWS/GCP, Kubernetes).
+
+The worker runs as a **managed deployment on Mistral**, behind a **private
+GitHub App** that you create and own. The project maintainer operates **no
+infrastructure** and never sees your repositories, credentials, or review
+data: the diff and file context are sent to the Mistral API for analysis,
+and repository content is treated as untrusted data, never as instructions.
+Allowlists fail closed — the worker refuses every event until you explicitly
+authorize repositories and authors.
 
 ## Repositories
 
 | Repository | Role |
 | --- | --- |
-| [workflow](https://github.com/mistral-review/workflow) | Review worker (Python) deployed on Mistral Apps: event filtering, diff collection, model analysis, PR comments. |
+| [workflow](https://github.com/mistral-review/workflow) | Review worker (Python) running on Mistral: event filtering, diff collection, model analysis, PR comments. |
 | [cli](https://github.com/mistral-review/cli) | Local installer (Go): `setup`, `update`, `doctor`, `uninstall`. |
-| [landing](https://github.com/mistral-review/landing) | Source of the static landing site (SvelteKit); the site itself is not published yet. |
+| [landing](https://github.com/mistral-review/landing) | Source of the static landing site (SvelteKit). |
 
 Public demo: [pull request #1](https://github.com/nathan-mittelette/mistral-review-workflow/pull/1)
-in the author's fork, which introduced the review workflow.
+from the original prototype, which introduced the review workflow.
 
-## Two review modes
+## Requirements and costs
 
-- **Pull request review** — real bugs introduced by the PR (correctness,
-  security, performance, maintainability), published as inline comments and
-  a summary.
-- **Static security review** — defensive review of the changes: untrusted
-  sources traced to dangerous sinks, authentication, injection, secrets,
-  and IaC exposure (Terraform AWS/GCP, Kubernetes).
+- **Prerequisite** — a Mistral organization with **Pay As You Go enabled or
+  an Enterprise plan**, required for managed workflow deployments; see
+  [managed deployment quotas](https://docs.mistral.ai/studio/deployments/managed/workflows/quotas).
+- **Costs** — billed by Mistral directly on your account: **model inference**
+  (tokens) plus **workflow executions**, at the rates published on
+  [Studio pricing](https://docs.mistral.ai/admin/billing-usage/studio-pricing).
+  The default model is `mistral-5-flash`; check the pricing page for current
+  rates.
 
-Every finding is validated against the actual diff before publishing;
-hallucinated file paths and line numbers are rejected.
+## Limits
 
-## Your accounts, your data, your costs
+Findings are validated against the actual diff before publishing, so
+hallucinated file paths and line numbers are rejected. This position check
+does not guarantee that every diagnostic is correct: coverage is limited to
+the collected diff and file context (capped in file count and size) and to
+what the configured model detects. Treat findings as review assistance, not
+as proof.
 
-- **GitHub** — a private GitHub App that you create and own. The maintainer
-  never sees your repositories, credentials, or review data.
-- **Data** — the PR diff and file context are sent to the **Mistral API**
-  for analysis: Mistral is the AI processor, not the repository
-  maintainer. Repository content is treated as untrusted data, never as
-  instructions.
-- **Costs** — the worker runs on your own Mistral workspace and needs
-  sufficient inference quota for the configured model (`mistral-5-flash`
-  by default). Usage is billed by Mistral directly on your account.
-- **Safe defaults** — allowlists fail closed: the worker refuses every
-  event until you explicitly authorize repositories and authors.
+## Status
 
-## Status: prerelease
-
-No release, package, or site is published yet, and this profile links
-nothing that is not publicly available. Active development happens on
-feature branches and in the author's fork; the demo pull request above
-documents the workflow implementation.
+Prerelease: no release, package, or site is published yet.
 
 ## Contributing
 
