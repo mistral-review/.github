@@ -51,9 +51,12 @@ the collected diff and file context (capped in file count and size) and to
 what the configured model detects. Treat findings as review assistance, not
 as proof.
 
-## Status
+## Get started
 
-Prerelease: no release, package, or site is published yet.
+Get the CLI from [releases](https://github.com/mistral-review/cli/releases)
+and follow the [provisioning guide](https://github.com/mistral-review/cli/blob/main/docs/provisioning.md)
+to set up your GitHub App and deploy the worker on Mistral. The mention name
+shown above (`@mistral-review`) is an example — adapt it to your own slug.
 
 ## Contributing
 
